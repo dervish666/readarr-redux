@@ -18,6 +18,10 @@ updates:
    directory: "/"
    schedule:
      interval: weekly
+   # react-virtualized 10 removed WindowScroller, which five views use (T-441, #88)
+   ignore:
+     - dependency-name: "react-virtualized"
+       update-types: ["version-update:semver-major"]
  - package-ecosystem: "nuget"
    directory: "/src"
    schedule:
