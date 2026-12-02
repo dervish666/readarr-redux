@@ -22,7 +22,7 @@ namespace NzbDrone.Test.Common.AutoMoq
 
         public AutoMoqer()
         {
-            _container = CreateTestContainer(new Container(rules => rules.WithMicrosoftDependencyInjectionRules().WithDefaultReuse(Reuse.Singleton)));
+            _container = CreateTestContainer(new Container(rules => DryIoc.Microsoft.DependencyInjection.DryIocAdapter.WithMicrosoftDependencyInjectionRules(rules).WithDefaultReuse(Reuse.Singleton)));
 
             LoadPlatformLibrary();
 

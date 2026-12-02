@@ -9,7 +9,7 @@ namespace NzbDrone.Common.Composition.Extensions
     {
         public static Rules WithNzbDroneRules(this Rules rules)
         {
-            return rules.WithMicrosoftDependencyInjectionRules()
+            return DryIoc.Microsoft.DependencyInjection.DryIocAdapter.WithMicrosoftDependencyInjectionRules(rules)
                 .WithAutoConcreteTypeResolution()
                 .WithDefaultReuse(Reuse.Singleton);
         }
