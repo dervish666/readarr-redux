@@ -36,3 +36,8 @@ updates:
        update-types: ["version-update:semver-major"]
      - dependency-name: "System.ServiceProcess.ServiceController"
        update-types: ["version-update:semver-major"]
+     # DryIoc 6 / DryIoc.Microsoft.DependencyInjection 8 break container setup in Bootstrap.cs; stay on current majors (T-441, #82)
+     - dependency-name: "DryIoc.dll"
+       update-types: ["version-update:semver-major"]
+     - dependency-name: "DryIoc.Microsoft.DependencyInjection"
+       update-types: ["version-update:semver-major"]
