@@ -4,6 +4,17 @@ Changes in Readarr Redux since it forked from Readarr (upstream commit `0b79d300
 
 Releases come from `vX.Y.Z` git tags and publish the images `X.Y.Z`, `X.Y` and `X.Y.Z.<CI run number>`. Builds from `develop` are `0.5.0.<CI run number>`, and the entries before 0.6.0 are those builds, so their numbers have gaps. Each entry is the version and the day it was published. The commit messages explain each fix in detail.
 
+## 0.7.1 (2026-12-18)
+
+- Performance: Fixed undisposed `GridReader` allocations on database inserts, wrapped bulk `UpdateMany` and `SetFields` writes in a single transaction, and replaced the `ConfigService` cache lock with lock-free reads.
+- Performance: Removed redundant database writes and N+1 queries across book monitoring, book statistics, book files, manual import, import destination previews, and metadata override endpoints; switched `ReleasePushController` from a blocking lock to `SemaphoreSlim` + `async`/`await`.
+- Performance: Precompiled hot-path filename/track-grouping regexes, removed per-request regex allocation in basic auth, and guarded trace-log formatting in the book matching loop.
+- Performance: Added `React.lazy` route splitting and Vite vendor chunks, removed `jquery` and 12 other unused frontend packages, and pruned 17 dead frontend files.
+- Fixed: The queue Actions column is now sortable.
+- Security: Bumped `react-router-dom` to 7.18.5 and patched transitive `minimatch` and `glob` advisories.
+- Changed: Upgraded backend and frontend dependencies including `FluentValidation 12`, `MailKit 5`, `MonoTorrent 3`, `Ical.Net 5`, `Dapper 2.1.100`, `Vite 8.4`, and `Zustand 5.1`.
+- Build: Added Yarn/NuGet CI caching, PR concurrency cancellation, per-arch BuildKit NuGet cache mounts, and stripped embedded-source `.pdb` files from Docker images.
+
 ## 0.7.0 (2026-11-08)
 
 - Fixed: Calibre imports wait for conversion success before committing. A failed or unreachable conversion leaves the import failed and keeps recovery copies of the original formats.
