@@ -260,8 +260,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Manual
                     result.Add(item);
                 }
 
+                var existingPaths = new HashSet<string>(result.Select(r => r.Path), PathEqualityComparer.Instance);
                 var newDecisions = decisions.Except(existingItems.Select(x => x.Decision))
-                    .Where(x => !result.Any(r => PathEqualityComparer.Instance.Equals(r.Path, x.Item.Path)));
+                    .Where(x => !existingPaths.Contains(x.Item.Path));
                 result.AddRange(newDecisions.Select(x => MapItem(x, null, replaceExistingFiles, disableReleaseSwitching)));
             }
 
@@ -274,10 +275,18 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Manual
         // keeps Import disabled. Keep one decision per path, the file's own over an additional copy.
         private static List<ImportDecision<LocalBook>> OnePerPath(List<ImportDecision<LocalBook>> decisions)
         {
-            return decisions
-                .GroupBy(d => d.Item.Path, PathEqualityComparer.Instance)
-                .Select(g => g.OrderBy(d => d.Item.AdditionalFile).First())
-                .ToList();
+            var byPath = new Dictionary<string, ImportDecision<LocalBook>>(decisions.Count, PathEqualityComparer.Instance);
+
+            foreach (var decision in decisions)
+            {
+                var path = decision.Item.Path;
+                if (!byPath.TryGetValue(path, out var existing) || (existing.Item.AdditionalFile && !decision.Item.AdditionalFile))
+                {
+                    byPath[path] = decision;
+                }
+            }
+
+            return byPath.Values.ToList();
         }
 
         private ManualImportItem MapItem(ImportDecision<LocalBook> decision, string downloadId, bool replaceExistingFiles, bool disableReleaseSwitching)
@@ -323,30 +332,44 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Manual
             var bookIds = message.Files.GroupBy(e => e.BookId).ToList();
             var fileCount = 0;
 
+            var authorsById = new Dictionary<int, Author>();
+            var authorHasRootFolder = new Dictionary<string, bool>(PathEqualityComparer.Instance);
+
             foreach (var importBookId in bookIds)
             {
                 var bookImportDecisions = new List<ImportDecision<LocalBook>>();
+                var bookFiles = importBookId.ToList();
+                var book = _bookService.GetBook(importBookId.Key);
+                var editionsByForeignId = new Dictionary<string, Edition>();
 
                 // turn off anyReleaseOk if specified
-                if (importBookId.First().DisableReleaseSwitching)
+                if (bookFiles[0].DisableReleaseSwitching)
                 {
-                    var book = _bookService.GetBook(importBookId.First().BookId);
                     book.AnyEditionOk = false;
                     _bookService.UpdateBook(book);
                 }
 
-                foreach (var file in importBookId)
+                foreach (var file in bookFiles)
                 {
                     _logger.ProgressTrace("Processing file {0} of {1}", fileCount + 1, message.Files.Count);
 
-                    var author = _authorService.GetAuthor(file.AuthorId);
-                    var book = _bookService.GetBook(file.BookId);
-
-                    var edition = _editionService.GetEditionByForeignEditionId(file.ForeignEditionId);
-                    if (edition == null)
+                    if (!authorsById.TryGetValue(file.AuthorId, out var author))
                     {
-                        var tuple = _bookInfo.GetBookInfo(book.ForeignBookId);
-                        edition = tuple.Item2.Editions.Value.SingleOrDefault(x => x.ForeignEditionId == file.ForeignEditionId);
+                        author = _authorService.GetAuthor(file.AuthorId);
+                        authorsById[file.AuthorId] = author;
+                    }
+
+                    var editionKey = file.ForeignEditionId ?? string.Empty;
+                    if (!editionsByForeignId.TryGetValue(editionKey, out var edition))
+                    {
+                        edition = _editionService.GetEditionByForeignEditionId(file.ForeignEditionId);
+                        if (edition == null)
+                        {
+                            var tuple = _bookInfo.GetBookInfo(book.ForeignBookId);
+                            edition = tuple.Item2.Editions.Value.SingleOrDefault(x => x.ForeignEditionId == file.ForeignEditionId);
+                        }
+
+                        editionsByForeignId[editionKey] = edition;
                     }
 
                     var fileRootFolder = _rootFolderService.GetBestRootFolder(file.Path);
@@ -359,7 +382,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Manual
                         FileTrackInfo = fileTrackInfo,
                         Path = file.Path,
                         Part = fileTrackInfo.TrackNumbers.Any() ? fileTrackInfo.TrackNumbers.First() : 1,
-                        PartCount = importBookId.Count(),
+                        PartCount = bookFiles.Count,
                         Size = fileInfo.Length,
                         Modified = fileInfo.LastWriteTimeUtc,
                         Quality = file.Quality,
@@ -370,7 +393,13 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Manual
                     };
 
                     var importDecision = new ImportDecision<LocalBook>(localTrack);
-                    if (_rootFolderService.GetBestRootFolder(author.Path) == null)
+                    if (!authorHasRootFolder.TryGetValue(author.Path, out var hasRootFolder))
+                    {
+                        hasRootFolder = _rootFolderService.GetBestRootFolder(author.Path) != null;
+                        authorHasRootFolder[author.Path] = hasRootFolder;
+                    }
+
+                    if (!hasRootFolder)
                     {
                         _logger.Warn($"Destination author folder {author.Path} not in a Root Folder, skipping import");
                         importDecision.Reject(new Rejection($"Destination author folder {author.Path} is not in a Root Folder"));

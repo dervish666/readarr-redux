@@ -185,8 +185,6 @@ namespace Readarr.Api.V1.Books
         [HttpPut("monitor")]
         public IActionResult SetBooksMonitored([FromBody]BooksMonitoredResource resource)
         {
-            _bookService.SetMonitored(resource.BookIds, resource.Monitored);
-
             if (resource.BookIds.Count == 1)
             {
                 _bookService.SetBookMonitored(resource.BookIds.First(), resource.Monitored);

@@ -67,17 +67,51 @@ namespace Readarr.Api.V1.ManualImport
 
         private List<ManualImportResource> UpdateImportItems(List<ManualImportUpdateResource> resources)
         {
-            var items = new List<ManualImportItem>();
+            var authorIds = resources.Where(r => r.AuthorId.HasValue).Select(r => r.AuthorId.Value).Distinct().ToList();
+            var authorsById = authorIds.Any()
+                ? _authorService.GetAuthors(authorIds).ToDictionary(a => a.Id)
+                : new Dictionary<int, NzbDrone.Core.Books.Author>();
+
+            var bookIds = resources.Where(r => r.BookId.HasValue).Select(r => r.BookId.Value).Distinct().ToList();
+            var booksById = bookIds.Any()
+                ? _bookService.GetBooks(bookIds).ToDictionary(b => b.Id)
+                : new Dictionary<int, NzbDrone.Core.Books.Book>();
+
+            var editionsByForeignId = new Dictionary<string, NzbDrone.Core.Books.Edition>();
+
+            var items = new List<ManualImportItem>(resources.Count);
             foreach (var resource in resources)
             {
+                NzbDrone.Core.Books.Author author = null;
+                if (resource.AuthorId.HasValue)
+                {
+                    authorsById.TryGetValue(resource.AuthorId.Value, out author);
+                }
+
+                NzbDrone.Core.Books.Book book = null;
+                if (resource.BookId.HasValue)
+                {
+                    booksById.TryGetValue(resource.BookId.Value, out book);
+                }
+
+                NzbDrone.Core.Books.Edition edition = null;
+                if (resource.ForeignEditionId != null)
+                {
+                    if (!editionsByForeignId.TryGetValue(resource.ForeignEditionId, out edition))
+                    {
+                        edition = _editionService.GetEditionByForeignEditionId(resource.ForeignEditionId);
+                        editionsByForeignId[resource.ForeignEditionId] = edition;
+                    }
+                }
+
                 items.Add(new ManualImportItem
                 {
                     Id = resource.Id,
                     Path = resource.Path,
                     Name = resource.Name,
-                    Author = resource.AuthorId.HasValue ? _authorService.GetAuthor(resource.AuthorId.Value) : null,
-                    Book = resource.BookId.HasValue ? _bookService.GetBook(resource.BookId.Value) : null,
-                    Edition = resource.ForeignEditionId == null ? null : _editionService.GetEditionByForeignEditionId(resource.ForeignEditionId),
+                    Author = author,
+                    Book = book,
+                    Edition = edition,
                     Quality = resource.Quality,
                     ReleaseGroup = resource.ReleaseGroup,
                     IndexerFlags = resource.IndexerFlags,

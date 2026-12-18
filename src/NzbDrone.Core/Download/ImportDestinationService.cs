@@ -159,12 +159,14 @@ namespace NzbDrone.Core.Download
                 _importApprovedBooks.NumberParts(book.ToList(), book.First().Item.Book);
             }
 
-            return identified.Select(GetDestination)
+            var occupantMetadataCache = new Dictionary<int, (string BookTitle, string AuthorName)>();
+
+            return identified.Select(decision => GetDestination(decision, occupantMetadataCache))
                 .Concat(decisions.Except(identified).Where(d => d.Item?.Path != null && !d.Item.AdditionalFile).Select(Unidentified))
                 .ToList();
         }
 
-        private ImportDestination GetDestination(ImportDecision<LocalBook> decision)
+        private ImportDestination GetDestination(ImportDecision<LocalBook> decision, Dictionary<int, (string BookTitle, string AuthorName)> occupantMetadataCache)
         {
             var localBook = decision.Item;
             var bookFile = new BookFile
@@ -215,18 +217,27 @@ namespace NzbDrone.Core.Download
 
                 if (occupant.EditionId > 0)
                 {
-                    try
+                    if (!occupantMetadataCache.TryGetValue(occupant.EditionId, out var occupantMetadata))
                     {
-                        var edition = _editionService.GetEdition(occupant.EditionId);
-                        var book = _bookService.GetBook(edition.BookId);
+                        try
+                        {
+                            var edition = _editionService.GetEdition(occupant.EditionId);
+                            var book = _bookService.GetBook(edition.BookId);
+                            var authorName = _authorService.GetAuthorByMetadataId(book.AuthorMetadataId)?.Name;
 
-                        destination.DestinationBookTitle = book.Title;
-                        destination.DestinationAuthorName = _authorService.GetAuthorByMetadataId(book.AuthorMetadataId)?.Name;
+                            occupantMetadata = (book.Title, authorName);
+                        }
+                        catch (ModelNotFoundException)
+                        {
+                            // A row left behind by a deleted book, the file isn't any book's
+                            occupantMetadata = (null, null);
+                        }
+
+                        occupantMetadataCache[occupant.EditionId] = occupantMetadata;
                     }
-                    catch (ModelNotFoundException)
-                    {
-                        // A row left behind by a deleted book, the file isn't any book's
-                    }
+
+                    destination.DestinationBookTitle = occupantMetadata.BookTitle;
+                    destination.DestinationAuthorName = occupantMetadata.AuthorName;
                 }
             }
 

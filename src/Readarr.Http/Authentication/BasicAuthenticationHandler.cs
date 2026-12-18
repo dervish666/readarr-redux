@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
@@ -35,9 +34,9 @@ namespace Readarr.Http.Authentication
 
             // Get authorization key
             var authorizationHeader = Request.Headers["Authorization"].ToString();
-            var authHeaderRegex = new Regex(@"Basic (.*)");
+            const string BasicPrefix = "Basic ";
 
-            if (!authHeaderRegex.IsMatch(authorizationHeader))
+            if (!authorizationHeader.StartsWith(BasicPrefix, StringComparison.Ordinal))
             {
                 return Task.FromResult(AuthenticateResult.Fail("Authorization code not formatted properly."));
             }
@@ -46,7 +45,7 @@ namespace Readarr.Http.Authentication
 
             try
             {
-                authBase64 = Encoding.UTF8.GetString(Convert.FromBase64String(authHeaderRegex.Replace(authorizationHeader, "$1")));
+                authBase64 = Encoding.UTF8.GetString(Convert.FromBase64String(authorizationHeader.Substring(BasicPrefix.Length)));
             }
             catch (FormatException)
             {

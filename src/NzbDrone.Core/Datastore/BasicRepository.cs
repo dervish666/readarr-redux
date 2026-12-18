@@ -8,7 +8,6 @@ using System.Text;
 using Dapper;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.Messaging.Events;
-using static Dapper.SqlMapper;
 
 namespace NzbDrone.Core.Datastore
 {
@@ -188,10 +187,10 @@ namespace NzbDrone.Core.Datastore
         {
             SqlBuilderExtensions.LogQuery(_insertSql, model);
 
-            GridReader multi;
+            int id;
             try
             {
-                multi = connection.QueryMultiple(_insertSql, model, transaction);
+                id = connection.ExecuteScalar<int>(_insertSql, model, transaction);
             }
             catch (Exception e)
             {
@@ -199,8 +198,6 @@ namespace NzbDrone.Core.Datastore
                 throw;
             }
 
-            var multiRead = multi.Read();
-            var id = (int)(multiRead.First().id ?? multiRead.First().Id);
             _keyProperty.SetValue(model, id);
 
             return model;
@@ -246,6 +243,11 @@ namespace NzbDrone.Core.Datastore
 
         public void UpdateMany(IList<TModel> models)
         {
+            if (models.Count == 0)
+            {
+                return;
+            }
+
             if (models.Any(x => x.Id == 0))
             {
                 throw new InvalidOperationException("Can't update model with ID 0");
@@ -253,7 +255,11 @@ namespace NzbDrone.Core.Datastore
 
             using (var conn = _database.OpenConnection())
             {
-                UpdateFields(conn, null, models, _properties);
+                using (var tran = conn.BeginTransaction(IsolationLevel.ReadCommitted))
+                {
+                    UpdateFields(conn, tran, models, _properties);
+                    tran.Commit();
+                }
             }
         }
 
@@ -384,6 +390,11 @@ namespace NzbDrone.Core.Datastore
 
         public void SetFields(IList<TModel> models, params Expression<Func<TModel, object>>[] properties)
         {
+            if (models.Count == 0)
+            {
+                return;
+            }
+
             if (models.Any(x => x.Id == 0))
             {
                 throw new InvalidOperationException("Attempted to update model without ID");
@@ -393,7 +404,11 @@ namespace NzbDrone.Core.Datastore
 
             using (var conn = _database.OpenConnection())
             {
-                UpdateFields(conn, null, models, propertiesToUpdate);
+                using (var tran = conn.BeginTransaction(IsolationLevel.ReadCommitted))
+                {
+                    UpdateFields(conn, tran, models, propertiesToUpdate);
+                    tran.Commit();
+                }
             }
 
             foreach (var model in models)

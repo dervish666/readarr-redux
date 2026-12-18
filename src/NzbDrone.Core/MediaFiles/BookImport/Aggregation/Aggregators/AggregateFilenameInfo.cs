@@ -19,6 +19,10 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Aggregation.Aggregators
             Tuple.Create(@"a-z0-9,\(\)\.\&'’_", @"\s-")
         };
 
+        private static readonly Regex[] CompiledPatterns = CharsAndSeps
+            .SelectMany(charSep => Patterns(charSep.Item1, charSep.Item2))
+            .ToArray();
+
         private static Regex[] Patterns(string chars, string sep)
         {
             var sep1 = $@"(?<sep>[{sep}]+)";
@@ -28,25 +32,27 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Aggregation.Aggregators
             var title = $@"(?<title>[{chars}]+)";
             var tag = $@"(?<tag>[{chars}]+)";
 
+            const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
+
             return new[]
             {
-                new Regex($@"^{track}{sep1}{author}{sepn}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{track}{sep1}{author}{sepn}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{track}{sep1}{author}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{track}{sep1}{author}{sepn}{title}{sepn}{tag}$", Options),
+                new Regex($@"^{track}{sep1}{author}{sepn}{tag}{sepn}{title}$", Options),
+                new Regex($@"^{track}{sep1}{author}{sepn}{title}$", Options),
 
-                new Regex($@"^{author}{sep1}{tag}{sepn}{track}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{track}{sepn}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{track}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{author}{sep1}{tag}{sepn}{track}{sepn}{title}$", Options),
+                new Regex($@"^{author}{sep1}{track}{sepn}{title}{sepn}{tag}$", Options),
+                new Regex($@"^{author}{sep1}{track}{sepn}{title}$", Options),
 
-                new Regex($@"^{author}{sep1}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{author}{sep1}{title}{sepn}{tag}$", Options),
+                new Regex($@"^{author}{sep1}{tag}{sepn}{title}$", Options),
+                new Regex($@"^{author}{sep1}{title}$", Options),
 
-                new Regex($@"^{track}{sep1}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{track}{sep1}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{track}{sep1}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{track}{sep1}{title}$", Options),
+                new Regex($@"^{track}{sep1}{tag}{sepn}{title}$", Options),
+                new Regex($@"^{track}{sep1}{title}{sepn}{tag}$", Options),
 
-                new Regex($@"^{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{title}$", Options),
             };
         }
 
@@ -62,15 +68,12 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Aggregation.Aggregators
                 || tracks.Any(x => x.FileTrackInfo.AuthorTitle.IsNullOrWhiteSpace()))
             {
                 _logger.Debug("Missing data in tags, trying filename augmentation");
-                foreach (var charSep in CharsAndSeps)
+                foreach (var pattern in CompiledPatterns)
                 {
-                    foreach (var pattern in Patterns(charSep.Item1, charSep.Item2))
+                    var matches = AllMatches(tracks, pattern);
+                    if (matches != null)
                     {
-                        var matches = AllMatches(tracks, pattern);
-                        if (matches != null)
-                        {
-                            ApplyMatches(matches, pattern);
-                        }
+                        ApplyMatches(matches, pattern);
                     }
                 }
             }

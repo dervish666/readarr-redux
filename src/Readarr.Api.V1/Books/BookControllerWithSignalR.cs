@@ -66,6 +66,11 @@ namespace Readarr.Api.V1.Books
 
         protected List<BookResource> MapToResource(List<Book> books, bool includeAuthor)
         {
+            if (books.Count == 0)
+            {
+                return new List<BookResource>();
+            }
+
             var seriesLinks = _seriesBookLinkService.GetLinksByBook(books.Select(x => x.Id).ToList())
                 .GroupBy(x => x.BookId)
                 .ToDictionary(x => x.Key, y => y.ToList());
@@ -98,8 +103,21 @@ namespace Readarr.Api.V1.Books
                 }
             }
 
-            var authorStats = _authorStatisticsService.AuthorStatistics();
-            LinkAuthorStatistics(result, authorStats);
+            var distinctAuthorIds = result.Select(x => x.AuthorId).Where(id => id > 0).Distinct().ToList();
+            if (distinctAuthorIds.Count == 1)
+            {
+                var singleStats = _authorStatisticsService.AuthorStatistics(distinctAuthorIds[0]);
+                if (singleStats?.BookStatistics != null)
+                {
+                    LinkAuthorStatistics(result, new List<AuthorStatistics> { singleStats });
+                }
+            }
+            else
+            {
+                var authorStats = _authorStatisticsService.AuthorStatistics();
+                LinkAuthorStatistics(result, authorStats);
+            }
+
             MapCoversToLocal(result.ToArray());
 
             return result;
