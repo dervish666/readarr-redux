@@ -2,6 +2,12 @@
 .github
 .vscode
 .devcontainer
+.claude
+.impeccable
+.recall
+src/.recall
+audit-plans
+audit-reports
 node_modules
 _artifacts
 _output
@@ -10,3 +16,8 @@ _tests
 TestResult.xml
 Dockerfile
 .dockerignore
+e2e
+tests
+Logo
+schemas
+**/*.module.css.d.ts
