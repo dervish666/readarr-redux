@@ -49,18 +49,19 @@ function useCaptcha() {
       providerData,
     });
 
-    promise.done((data: { captchaRequest?: CaptchaRequest }) => {
-      setState((prevState) => ({
-        ...prevState,
-        refreshing: false,
-        ...data.captchaRequest,
-      }));
-    });
-
-    promise.fail((xhr: XMLHttpRequest) => {
-      console.error('[captcha] checkCaptcha failed', xhr.status);
-      setState((prevState) => ({ ...prevState, refreshing: false }));
-    });
+    promise.then(
+      (data: { captchaRequest?: CaptchaRequest }) => {
+        setState((prevState) => ({
+          ...prevState,
+          refreshing: false,
+          ...data.captchaRequest,
+        }));
+      },
+      (xhr: XMLHttpRequest) => {
+        console.error('[captcha] checkCaptcha failed', xhr.status);
+        setState((prevState) => ({ ...prevState, refreshing: false }));
+      }
+    );
   }, []);
 
   const getCaptchaCookie = useCallback(
@@ -80,13 +81,14 @@ function useCaptcha() {
         },
       });
 
-      promise.done((data: { captchaToken: string }) => {
-        setState((prevState) => ({ ...prevState, token: data.captchaToken }));
-      });
-
-      promise.fail((xhr: XMLHttpRequest) => {
-        console.error('[captcha] getCaptchaCookie failed', xhr.status);
-      });
+      promise.then(
+        (data: { captchaToken: string }) => {
+          setState((prevState) => ({ ...prevState, token: data.captchaToken }));
+        },
+        (xhr: XMLHttpRequest) => {
+          console.error('[captcha] getCaptchaCookie failed', xhr.status);
+        }
+      );
     },
     [state.responseUrl, state.ray]
   );

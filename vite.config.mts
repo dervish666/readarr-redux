@@ -198,6 +198,35 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'esnext',
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) {
+            return undefined;
+          }
+
+          if (
+            id.includes('/react/') ||
+            id.includes('/react-dom/') ||
+            id.includes('/react-router') ||
+            id.includes('/@tanstack/react-query') ||
+            id.includes('/zustand/')
+          ) {
+            return 'vendor-react';
+          }
+
+          if (id.includes('/lucide-react/')) {
+            return 'vendor-icons';
+          }
+
+          if (id.includes('/lodash/') || id.includes('/moment/')) {
+            return 'vendor-utils';
+          }
+
+          return 'vendor';
+        },
+      },
+    },
   },
 
   experimental: {
@@ -213,7 +242,6 @@ export default defineConfig({
   resolve: {
     alias: {
       ...srcAliases,
-      jquery: 'jquery/dist/jquery.min.js',
       'react-middle-truncate': 'react-middle-truncate/lib/react-middle-truncate',
     },
   },

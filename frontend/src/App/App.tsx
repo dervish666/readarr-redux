@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import React, { Suspense } from 'react';
 import DocumentTitle from 'react-document-title';
 import {
   createBrowserRouter,
@@ -8,6 +8,7 @@ import {
   Route,
   RouterProvider,
 } from 'react-router-dom';
+import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import PageConnector from 'Components/Page/PageConnector';
 import ApplyTheme from './ApplyTheme';
 import { appRouteElements } from './AppRoutes';
@@ -21,7 +22,9 @@ function PageLayout() {
     <>
       <ApplyTheme />
       <PageConnector>
-        <Outlet />
+        <Suspense fallback={<LoadingIndicator />}>
+          <Outlet />
+        </Suspense>
       </PageConnector>
     </>
   );
