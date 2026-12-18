@@ -24,9 +24,10 @@ ARG READARRVERSION=0.5.0.0
 ARG BUILD_SOURCEBRANCHNAME=local
 WORKDIR /src
 # Copy only backend build inputs so frontend or doc changes do not invalidate the .NET build cache.
-COPY build.sh LICENSE.md ./
+COPY .editorconfig build.sh test.sh LICENSE.md ./
 COPY src ./src
 COPY distribution ./distribution
+COPY Logo ./Logo
 # Updates come from new images, so the in-app updater (Readarr.Update) is not shipped.
 # The Six Labors licence key comes in as a build secret (docker build --secret id=SIXLABORS_LICENSE_KEY,env=SIXLABORS_LICENSE_KEY),
 # so it stays out of the image and its history. ImageSharp 4 refuses a Release build without one.

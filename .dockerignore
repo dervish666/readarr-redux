@@ -18,6 +18,5 @@ Dockerfile
 .dockerignore
 e2e
 tests
-Logo
 schemas
 **/*.module.css.d.ts
