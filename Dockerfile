@@ -31,7 +31,7 @@ COPY distribution ./distribution
 # The Six Labors licence key comes in as a build secret (docker build --secret id=SIXLABORS_LICENSE_KEY,env=SIXLABORS_LICENSE_KEY),
 # so it stays out of the image and its history. ImageSharp 4 refuses a Release build without one.
 RUN --mount=type=secret,id=SIXLABORS_LICENSE_KEY,env=SIXLABORS_LICENSE_KEY \
-    --mount=type=cache,target=/root/.nuget/packages \
+    --mount=type=cache,id=nuget-${TARGETARCH},target=/root/.nuget/packages,sharing=locked \
     case "$TARGETARCH" in \
         amd64) rid=linux-x64 ;; \
         arm64) rid=linux-arm64 ;; \
