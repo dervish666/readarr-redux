@@ -1,5 +1,5 @@
-import $ from 'jquery';
 import _ from 'lodash';
+import qs from 'qs';
 import createAjaxRequest from './createAjaxRequest';
 
 function flattenProviderData(providerData) {
@@ -32,7 +32,7 @@ function requestAction(payload) {
   };
 
   if (queryParams) {
-    ajaxOptions.url += `?${$.param(queryParams, true)}`;
+    ajaxOptions.url += `?${qs.stringify(queryParams, { arrayFormat: 'repeat' })}`;
   }
 
   return createAjaxRequest(ajaxOptions).request;

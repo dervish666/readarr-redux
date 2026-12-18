@@ -31,15 +31,7 @@ namespace NzbDrone.Core.Parser
             new Regex(@"(?<trackNumber>\d*){0,1}([-| ]{0,1})(?<author>[a-zA-Z0-9, ().&_]*)[-| ]{0,1}(?<trackName>[a-zA-Z0-9, ().&_]+)",
                         RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-            // Track without author (01 - trackName)
-            new Regex(@"(?<trackNumber>\d*)[-| .]{0,1}(?<trackName>[a-zA-Z0-9, ().&_]+)",
-                RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-            // Track without trackNumber or author(trackName)
-            new Regex(@"(?<trackNumber>\d*)[-| .]{0,1}(?<trackName>[a-zA-Z0-9, ().&_]+)",
-                RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-            // Track without trackNumber and  with author(author - trackName)
+            // Track without author (01 - trackName / trackName)
             new Regex(@"(?<trackNumber>\d*)[-| .]{0,1}(?<trackName>[a-zA-Z0-9, ().&_]+)",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled),
 

@@ -32,18 +32,23 @@ namespace NzbDrone.Core.Books
                 var books = _bookService.GetBooksByAuthor(author.Id);
 
                 var booksWithFiles = _bookService.GetAuthorBooksWithFiles(author);
+                var booksWithFilesIds = booksWithFiles.Select(e => e.Id).ToHashSet();
 
-                var booksWithoutFiles = books.Where(c => !booksWithFiles.Select(e => e.Id).Contains(c.Id) && c.ReleaseDate <= DateTime.UtcNow).ToList();
+                var booksWithoutFilesIds = books
+                    .Where(c => !booksWithFilesIds.Contains(c.Id) && c.ReleaseDate <= DateTime.UtcNow)
+                    .Select(c => c.Id)
+                    .ToHashSet();
 
                 var monitoredBooks = monitoringOptions.BooksToMonitor;
 
                 // If specific books are passed use those instead of the monitoring options.
                 if (monitoredBooks.Any())
                 {
+                    var monitoredBookSet = monitoredBooks.ToHashSet();
                     ToggleBooksMonitoredState(
-                        books.Where(s => monitoredBooks.Contains(s.ForeignBookId)), true);
+                        books.Where(s => monitoredBookSet.Contains(s.ForeignBookId)), true);
                     ToggleBooksMonitoredState(
-                        books.Where(s => !monitoredBooks.Contains(s.ForeignBookId)), false);
+                        books.Where(s => !monitoredBookSet.Contains(s.ForeignBookId)), false);
                 }
                 else
                 {
@@ -54,24 +59,24 @@ namespace NzbDrone.Core.Books
                             break;
                         case MonitorTypes.Future:
                             _logger.Debug("Unmonitoring Books with Files");
-                            ToggleBooksMonitoredState(books.Where(e => booksWithFiles.Select(c => c.Id).Contains(e.Id)), false);
+                            ToggleBooksMonitoredState(books.Where(e => booksWithFilesIds.Contains(e.Id)), false);
                             _logger.Debug("Unmonitoring Books without Files");
-                            ToggleBooksMonitoredState(books.Where(e => booksWithoutFiles.Select(c => c.Id).Contains(e.Id)), false);
+                            ToggleBooksMonitoredState(books.Where(e => booksWithoutFilesIds.Contains(e.Id)), false);
                             break;
                         case MonitorTypes.None:
                             ToggleBooksMonitoredState(books, false);
                             break;
                         case MonitorTypes.Missing:
                             _logger.Debug("Unmonitoring Books with Files");
-                            ToggleBooksMonitoredState(books.Where(e => booksWithFiles.Select(c => c.Id).Contains(e.Id)), false);
+                            ToggleBooksMonitoredState(books.Where(e => booksWithFilesIds.Contains(e.Id)), false);
                             _logger.Debug("Monitoring Books without Files");
-                            ToggleBooksMonitoredState(books.Where(e => booksWithoutFiles.Select(c => c.Id).Contains(e.Id)), true);
+                            ToggleBooksMonitoredState(books.Where(e => booksWithoutFilesIds.Contains(e.Id)), true);
                             break;
                         case MonitorTypes.Existing:
                             _logger.Debug("Monitoring Books with Files");
-                            ToggleBooksMonitoredState(books.Where(e => booksWithFiles.Select(c => c.Id).Contains(e.Id)), true);
+                            ToggleBooksMonitoredState(books.Where(e => booksWithFilesIds.Contains(e.Id)), true);
                             _logger.Debug("Unmonitoring Books without Files");
-                            ToggleBooksMonitoredState(books.Where(e => booksWithoutFiles.Select(c => c.Id).Contains(e.Id)), false);
+                            ToggleBooksMonitoredState(books.Where(e => booksWithoutFilesIds.Contains(e.Id)), false);
                             break;
                         case MonitorTypes.Latest:
                             ToggleBooksMonitoredState(books, false);

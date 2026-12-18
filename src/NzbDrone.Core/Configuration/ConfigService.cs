@@ -24,14 +24,15 @@ namespace NzbDrone.Core.Configuration
         private readonly IConfigRepository _repository;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
-        private static Dictionary<string, string> _cache;
+        private static readonly object _cacheLock = new object();
+        private static volatile Dictionary<string, string> _cache = new Dictionary<string, string>();
 
         public ConfigService(IConfigRepository repository, IEventAggregator eventAggregator, Logger logger)
         {
             _repository = repository;
             _eventAggregator = eventAggregator;
             _logger = logger;
-            _cache = new Dictionary<string, string>();
+            ClearCache();
         }
 
         private Dictionary<string, object> AllWithDefaults()
@@ -449,9 +450,9 @@ namespace NzbDrone.Core.Configuration
             key = key.ToLowerInvariant();
             Ensure.That(key, () => key).IsNotNullOrWhiteSpace();
 
-            EnsureCache();
+            var cache = EnsureCache();
 
-            if (_cache.TryGetValue(key, out var dbValue) && dbValue != null && !string.IsNullOrEmpty(dbValue))
+            if (cache.TryGetValue(key, out var dbValue) && dbValue != null && !string.IsNullOrEmpty(dbValue))
             {
                 return dbValue;
             }
@@ -491,21 +492,33 @@ namespace NzbDrone.Core.Configuration
             ClearCache();
         }
 
-        private void EnsureCache()
+        private Dictionary<string, string> EnsureCache()
         {
-            lock (_cache)
+            var cache = _cache;
+
+            if (cache.Count > 0)
             {
-                if (!_cache.Any())
+                return cache;
+            }
+
+            lock (_cacheLock)
+            {
+                cache = _cache;
+
+                if (cache.Count == 0)
                 {
                     var all = _repository.All();
-                    _cache = all.ToDictionary(c => c.Key.ToLower(), c => c.Value);
+                    cache = all.ToDictionary(c => c.Key.ToLowerInvariant(), c => c.Value);
+                    _cache = cache;
                 }
+
+                return cache;
             }
         }
 
         private static void ClearCache()
         {
-            lock (_cache)
+            lock (_cacheLock)
             {
                 _cache = new Dictionary<string, string>();
             }

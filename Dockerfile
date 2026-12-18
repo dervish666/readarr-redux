@@ -23,22 +23,32 @@ ARG TARGETARCH
 ARG READARRVERSION=0.5.0.0
 ARG BUILD_SOURCEBRANCHNAME=local
 WORKDIR /src
-COPY . .
-COPY --from=frontend /src/_output/UI /ui
+# Copy only backend build inputs so frontend or doc changes do not invalidate the .NET build cache.
+COPY build.sh LICENSE.md ./
+COPY src ./src
+COPY distribution ./distribution
 # Updates come from new images, so the in-app updater (Readarr.Update) is not shipped.
 # The Six Labors licence key comes in as a build secret (docker build --secret id=SIXLABORS_LICENSE_KEY,env=SIXLABORS_LICENSE_KEY),
 # so it stays out of the image and its history. ImageSharp 4 refuses a Release build without one.
 RUN --mount=type=secret,id=SIXLABORS_LICENSE_KEY,env=SIXLABORS_LICENSE_KEY \
+    --mount=type=cache,target=/root/.nuget/packages \
     case "$TARGETARCH" in \
         amd64) rid=linux-x64 ;; \
         arm64) rid=linux-arm64 ;; \
         *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac \
-    && ./build.sh --backend -r "$rid" -f net10.0 \
-    && cp -r /ui _output/UI \
+    && ./build.sh --backend -r "$rid" -f net10.0
+
+COPY --from=frontend /src/_output/UI _output/UI
+RUN case "$TARGETARCH" in \
+        amd64) rid=linux-x64 ;; \
+        arm64) rid=linux-arm64 ;; \
+        *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
     && ./build.sh --packages -r "$rid" -f net10.0 \
     && mv "_artifacts/$rid/net10.0/Readarr" /readarr \
-    && rm -rf /readarr/Readarr.Update
+    && rm -rf /readarr/Readarr.Update \
+    && find /readarr -name '*.pdb' -delete
 
 FROM debian:trixie-slim
 ARG READARRVERSION=0.5.0.0

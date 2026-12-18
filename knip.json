@@ -3,6 +3,8 @@
   "entry": [
     "frontend/src/index.ts",
     "frontend/src/bootstrap.tsx",
+    "frontend/src/Components/Page/Header/fuse.worker.js",
+    "frontend/postcss.config.mjs",
     "vite.config.mts",
     "vitest.config.mts",
     "tests/frontend/**/*.test.{ts,tsx}",

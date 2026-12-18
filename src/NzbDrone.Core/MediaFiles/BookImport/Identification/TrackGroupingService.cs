@@ -23,6 +23,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
 
         private static readonly List<string> MultiDiscMarkers = new () { @"dis[ck]", @"cd" };
         private static readonly string MultiDiscPatternFormat = @"^(?<root>.*%s[\W_]*)\d";
+        private static readonly Regex[] MultiDiscStartRegexes = MultiDiscMarkers
+            .Select(marker => new Regex(MultiDiscPatternFormat.Replace("%s", marker), RegexOptions.IgnoreCase | RegexOptions.Compiled))
+            .ToArray();
         private static readonly List<string> VariousAuthorTitles = new () { "", "various authors", "various", "va", "unknown" };
 
         public List<LocalEdition> GroupTracks(List<LocalBook> localTracks)
@@ -224,12 +227,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 output.AddRange(currentTracks);
 
                 // check if the start of another multi disc match
-                foreach (var marker in MultiDiscMarkers)
+                foreach (var multiStartRegex in MultiDiscStartRegexes)
                 {
                     // check if this is the first of a multi-disc set of folders
-                    var pattern = MultiDiscPatternFormat.Replace("%s", marker);
-                    var multiStartRegex = new Regex(pattern, RegexOptions.IgnoreCase);
-
                     var match = multiStartRegex.Match(folder);
                     if (match.Success)
                     {

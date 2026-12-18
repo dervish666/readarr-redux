@@ -44,14 +44,20 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
             var authors = GetAuthorVariants(fileAuthors);
 
             dist.AddString("author", authors, edition.Book.Value.AuthorMetadata.Value.Name);
-            Logger.Trace("author: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), edition.Book.Value.AuthorMetadata.Value.Name, dist.NormalizedDistance());
+            if (Logger.IsTraceEnabled)
+            {
+                Logger.Trace("author: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), edition.Book.Value.AuthorMetadata.Value.Name, dist.NormalizedDistance());
+            }
 
             var title = localTracks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
             var titleOptions = TitleOptions(edition);
             var fileTitles = new[] { title, CleanTitleCruft.Replace(title) }.Distinct().ToList();
 
             dist.AddString("book", fileTitles, titleOptions);
-            Logger.Trace("book: '{0}' vs '{1}'; {2}", fileTitles.ConcatToString("' or '"), titleOptions.ConcatToString("' or '"), dist.NormalizedDistance());
+            if (Logger.IsTraceEnabled)
+            {
+                Logger.Trace("book: '{0}' vs '{1}'; {2}", fileTitles.ConcatToString("' or '"), titleOptions.ConcatToString("' or '"), dist.NormalizedDistance());
+            }
 
             var isbn = localTracks.MostCommon(x => x.FileTrackInfo.Isbn);
             if (isbn.IsNotNullOrWhiteSpace() && edition.Isbn13.IsNotNullOrWhiteSpace())
@@ -95,7 +101,10 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                     dist.AddRatio("year", diff, diff_max);
                 }
 
-                Logger.Trace($"year: {localYear} vs {edition.ReleaseDate?.Year}; {dist.NormalizedDistance()}");
+                if (Logger.IsTraceEnabled)
+                {
+                    Logger.Trace($"year: {localYear} vs {edition.ReleaseDate?.Year}; {dist.NormalizedDistance()}");
+                }
             }
 
             // Language - only if set for both the local book and remote edition
@@ -104,7 +113,10 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
             if (localLanguage.IsNotNullOrWhiteSpace() && editionLanguage.IsNotNullOrWhiteSpace())
             {
                 dist.AddBool("language", localLanguage != editionLanguage);
-                Logger.Trace($"language: {localLanguage} vs {editionLanguage}; {dist.NormalizedDistance()}");
+                if (Logger.IsTraceEnabled)
+                {
+                    Logger.Trace($"language: {localLanguage} vs {editionLanguage}; {dist.NormalizedDistance()}");
+                }
             }
 
             // Publisher - only if set for both the local book and remote edition
@@ -113,7 +125,10 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
             if (localPublisher.IsNotNullOrWhiteSpace() && editionPublisher.IsNotNullOrWhiteSpace())
             {
                 dist.AddString("publisher", localPublisher, editionPublisher);
-                Logger.Trace($"publisher: {localPublisher} vs {editionPublisher}; {dist.NormalizedDistance()}");
+                if (Logger.IsTraceEnabled)
+                {
+                    Logger.Trace($"publisher: {localPublisher} vs {editionPublisher}; {dist.NormalizedDistance()}");
+                }
             }
 
             // try to tilt it towards the correct "type" of release

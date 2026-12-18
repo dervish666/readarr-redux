@@ -15,7 +15,6 @@
     <PackageReference Include="Sentry" />
     <PackageReference Include="SharpZipLib" />
     <PackageReference Include="System.IO.Abstractions" />
-    <PackageReference Include="System.ValueTuple" />
     <PackageReference Include="System.Data.SQLite.Core.Servarr" />
     <PackageReference Include="System.Configuration.ConfigurationManager" />
     <PackageReference Include="System.ServiceProcess.ServiceController" />

@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Books
         {
             var book = _bookService.GetBook(bookId);
             var overrides = book.MetadataOverrides ?? new BookMetadataOverrides();
-            var series = GetAvailableSeries(book.Id).ToDictionary(x => x.Id);
+            var series = GetAvailableSeries(book).ToDictionary(x => x.Id);
 
             return new BookMetadataEdit
             {
@@ -120,7 +120,11 @@ namespace NzbDrone.Core.Books
         // as the author's, and the user may want the book back in it
         public List<Series> GetAvailableSeries(int bookId)
         {
-            var book = _bookService.GetBook(bookId);
+            return GetAvailableSeries(_bookService.GetBook(bookId));
+        }
+
+        private List<Series> GetAvailableSeries(Book book)
+        {
             var removed = book.MetadataOverrides?.RemovedFromSeries ?? new List<string>();
 
             return _seriesService.GetByAuthorMetadataId(book.AuthorMetadataId)

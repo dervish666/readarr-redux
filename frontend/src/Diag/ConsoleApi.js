@@ -105,7 +105,7 @@ class ConsoleApi {
 
     const promise = createAjaxRequest(req).request;
 
-    promise.fail((xhr) => {
+    promise.catch((xhr) => {
       console.error(`Failed to fetch ${url}`, xhr);
     });
 

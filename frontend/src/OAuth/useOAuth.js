@@ -1,4 +1,3 @@
-import $ from 'jquery';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import requestAction from 'Utilities/requestAction';
@@ -16,92 +15,92 @@ const defaultState = {
 };
 
 function showOAuthWindow(url, payload, poll = false, ajaxOptions = undefined) {
-  const deferred = $.Deferred();
-  const selfWindow = window;
+  return new Promise((resolve, reject) => {
+    const selfWindow = window;
 
-  const newWindow = window.open(url);
+    const newWindow = window.open(url);
 
-  if (
-    !newWindow ||
-    newWindow.closed ||
-    typeof newWindow.closed == 'undefined'
-  ) {
+    if (
+      !newWindow ||
+      newWindow.closed ||
+      typeof newWindow.closed == 'undefined'
+    ) {
 
-    // A fake validation error to mimic a 400 response from the API.
-    const error = {
-      status: 400,
-      responseJSON: [
-        {
-          propertyName: payload.name,
-          errorMessage: 'Pop-ups are being blocked by your browser'
-        }
-      ]
-    };
+      // A fake validation error to mimic a 400 response from the API.
+      const error = {
+        status: 400,
+        responseJSON: [
+          {
+            propertyName: payload.name,
+            errorMessage: 'Pop-ups are being blocked by your browser'
+          }
+        ]
+      };
 
-    return deferred.reject(error).promise();
-  }
+      reject(error);
+      return;
+    }
 
-  if (poll) {
-    // Ten minutes. The sign-in window's closed flag can't be trusted under Cross-Origin-Opener-Policy, so a
-    // sign-in the user walked away from ends here instead of leaving the button spinning for good.
-    const maxPolls = 120;
-    let polls = 0;
+    if (poll) {
+      // Ten minutes. The sign-in window's closed flag can't be trusted under Cross-Origin-Opener-Policy, so a
+      // sign-in the user walked away from ends here instead of leaving the button spinning for good.
+      const maxPolls = 120;
+      let polls = 0;
 
-    const pollAction = () => {
-      polls++;
+      const pollAction = () => {
+        polls++;
 
-      requestAction({
-        action: 'pollOAuth',
-        queryParams: ajaxOptions,
-        ...payload
-      }).then((response) => {
-        if (response.success) {
-          deferred.resolve({});
-        } else if (polls >= maxPolls) {
-          deferred.reject({
-            status: 400,
-            responseJSON: [
-              {
-                propertyName: payload.name,
-                errorMessage: 'Sign-in timed out, try again'
-              }
-            ]
-          });
-        } else {
-          setTimeout(() => {
-            pollAction();
-          }, 5000);
-        }
-      }, (xhr) => {
-        // A failed poll used to be dropped, leaving authorization pending forever
-        deferred.reject(xhr);
-      });
-    };
+        requestAction({
+          action: 'pollOAuth',
+          queryParams: ajaxOptions,
+          ...payload
+        }).then((response) => {
+          if (response.success) {
+            resolve({});
+          } else if (polls >= maxPolls) {
+            reject({
+              status: 400,
+              responseJSON: [
+                {
+                  propertyName: payload.name,
+                  errorMessage: 'Sign-in timed out, try again'
+                }
+              ]
+            });
+          } else {
+            setTimeout(() => {
+              pollAction();
+            }, 5000);
+          }
+        }, (xhr) => {
+          // A failed poll used to be dropped, leaving authorization pending forever
+          reject(xhr);
+        });
+      };
 
-    setTimeout(() => {
-      pollAction();
-    }, 5000);
-  } else {
-    selfWindow.onCompleteOauth = function(query, onComplete) {
-      delete selfWindow.onCompleteOauth;
+      setTimeout(() => {
+        pollAction();
+      }, 5000);
+    } else {
+      selfWindow.onCompleteOauth = function(query, onComplete) {
+        delete selfWindow.onCompleteOauth;
 
-      const queryParams = {};
-      const splitQuery = query.substring(1).split('&');
+        const queryParams = {};
+        const splitQuery = query.substring(1).split('&');
 
-      splitQuery.forEach((param) => {
-        if (param) {
-          const paramSplit = param.split('=');
+        splitQuery.forEach((param) => {
+          if (param) {
+            const paramSplit = param.split('=');
 
-          queryParams[paramSplit[0]] = paramSplit[1];
-        }
-      });
+            queryParams[paramSplit[0]] = paramSplit[1];
+          }
+        });
 
-      onComplete();
-      deferred.resolve(queryParams);
-    };
-  }
-
-  return deferred.promise();
+        onComplete();
+        resolve(queryParams);
+      };
+    }
+  });
 }
 
 function executeIntermediateRequest(payload, ajaxOptions) {

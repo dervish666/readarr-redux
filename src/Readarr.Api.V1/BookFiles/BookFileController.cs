@@ -90,12 +90,17 @@ namespace Readarr.Api.V1.BookFiles
 
             if (bookIds.Any())
             {
+                var books = _bookService.GetBooks(bookIds);
+                var authorsById = _authorService.GetAuthors(books.Select(b => b.AuthorId).Distinct())
+                    .ToDictionary(a => a.Id);
+
                 var result = new List<BookFileResource>();
-                foreach (var bookId in bookIds)
+                foreach (var book in books)
                 {
-                    var book = _bookService.GetBook(bookId);
-                    var bookAuthor = _authorService.GetAuthor(book.AuthorId);
-                    result.AddRange(_mediaFileService.GetFilesByBook(book.Id).ConvertAll(f => f.ToResource(bookAuthor, _upgradableSpecification)));
+                    if (authorsById.TryGetValue(book.AuthorId, out var bookAuthor))
+                    {
+                        result.AddRange(_mediaFileService.GetFilesByBook(book.Id).ConvertAll(f => f.ToResource(bookAuthor, _upgradableSpecification)));
+                    }
                 }
 
                 return result;
