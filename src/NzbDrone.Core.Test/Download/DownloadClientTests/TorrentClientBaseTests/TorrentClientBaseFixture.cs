@@ -50,14 +50,14 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         }
 
         [Test]
-        public void should_blocklist_and_throw_when_torrent_contains_an_executable()
+        public async Task should_blocklist_and_throw_when_torrent_contains_an_executable()
         {
             var remoteBook = CreateRemoteBook();
             var indexer = CreateIndexer(true, FailDownloads.Executables, FailDownloads.PotentiallyDangerous);
 
             GivenTorrentFiles("Author - Book Title/Book Title.epub.exe");
 
-            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteBook, indexer));
+            await Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteBook, indexer));
 
             Mocker.GetMock<IBlocklistService>()
                   .Verify(s => s.Block(remoteBook, It.Is<string>(m => m.Contains(".exe"))), Times.Once());
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
         }
 
         [Test]
-        public void should_throw_when_preferring_torrent_files_and_the_torrent_file_is_blocked()
+        public async Task should_throw_when_preferring_torrent_files_and_the_torrent_file_is_blocked()
         {
             // Without a magnet link to fall back to, swallowing the block would quietly return no download
             Subject.SetPreferTorrentFile(true);
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
 
             GivenTorrentFiles("Book Title.lnk");
 
-            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteBook, CreateIndexer(true, FailDownloads.PotentiallyDangerous)));
+            await Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteBook, CreateIndexer(true, FailDownloads.PotentiallyDangerous)));
 
             Mocker.GetMock<IBlocklistService>()
                   .Verify(s => s.Block(remoteBook, It.Is<string>(m => m.Contains("potentially dangerous"))), Times.Once());

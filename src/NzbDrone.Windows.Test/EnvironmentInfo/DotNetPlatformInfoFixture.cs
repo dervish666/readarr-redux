@@ -6,7 +6,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Windows.Test.EnvironmentInfo
 {
     [TestFixture]
-    [Platform("Net")]
+    [Platform("NetFramework")]
     public class DotNetPlatformInfoFixture : TestBase<PlatformInfo>
     {
         [Test]
