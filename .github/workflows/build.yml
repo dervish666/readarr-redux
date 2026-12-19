@@ -78,7 +78,9 @@ jobs:
         run: TEST_DIR=_tests/net10.0 ./test.sh Linux Unit Test
 
   backend:
-    if: github.event_name != 'pull_request'
+    # Dependabot pushes read the Dependabot secret store, which has no SIXLABORS_LICENSE_KEY,
+    # so the release build cannot compile there. backend-pr covers those branches.
+    if: github.event_name != 'pull_request' && github.actor != 'dependabot[bot]'
     needs: frontend
     runs-on: ubuntu-24.04
     env:
