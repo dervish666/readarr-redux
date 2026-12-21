@@ -33,7 +33,7 @@
     "@fastify/deepmerge": "3.2.2",
     "@microsoft/signalr": "10.0.11",
     "@sentry/browser": "7.119.1",
-    "@tanstack/react-query": "5.104.1",
+    "@tanstack/react-query": "5.108.7",
     "@types/node": "20.16.11",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
@@ -75,7 +75,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
-    "@babel/eslint-parser": "7.25.9",
+    "@babel/eslint-parser": "7.29.20",
     "@babel/preset-react": "7.26.3",
     "@playwright/test": "1.64.1",
     "@types/lodash": "4.17.28",
@@ -103,7 +103,7 @@
     "stylelint": "16.26.1",
     "stylelint-order": "6.0.4",
     "typed-css-modules": "0.9.1",
-    "typescript-plugin-css-modules": "5.0.1",
+    "typescript-plugin-css-modules": "5.3.1",
     "vite": "8.4.0",
     "vite-css-modules": "1.16.1",
     "vitest": "5.1.0"
