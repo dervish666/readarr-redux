@@ -7,8 +7,10 @@ namespace NzbDrone.Integration.Test.ApiTests
     [TestFixture]
     public class DownloadClientFixture : IntegrationTest
     {
+        // These tests run top to bottom, each depending on the one above. NUnit 5 rejects a
+        // dependency chain whose tests inherit the base fixture's parallel scope, so each is NonParallelizable.
         [Test]
-        [Order(0)]
+        [NonParallelizable]
         public void add_downloadclient_without_name_should_return_badrequest()
         {
             EnsureNoDownloadClient();
@@ -23,7 +25,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(0)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_downloadclient_without_name_should_return_badrequest), AllowFailure = true)]
         public void add_downloadclient_without_nzbfolder_should_return_badrequest()
         {
             EnsureNoDownloadClient();
@@ -38,7 +41,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(0)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_downloadclient_without_nzbfolder_should_return_badrequest), AllowFailure = true)]
         public void add_downloadclient_without_watchfolder_should_return_badrequest()
         {
             EnsureNoDownloadClient();
@@ -53,7 +57,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(1)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_downloadclient_without_watchfolder_should_return_badrequest), AllowFailure = true)]
         public void add_downloadclient()
         {
             EnsureNoDownloadClient();
@@ -71,7 +76,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(2)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_downloadclient), AllowFailure = true)]
         public void get_all_downloadclients()
         {
             EnsureDownloadClient();
@@ -82,7 +88,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(2)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(get_all_downloadclients), AllowFailure = true)]
         public void get_downloadclient_by_id()
         {
             var client = EnsureDownloadClient();
@@ -99,7 +106,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(3)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(get_downloadclient_by_id), AllowFailure = true)]
         public void update_downloadclient()
         {
             EnsureNoDownloadClient();
@@ -112,7 +120,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(4)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(update_downloadclient), AllowFailure = true)]
         public void delete_downloadclient()
         {
             var client = EnsureDownloadClient();

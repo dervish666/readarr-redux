@@ -10,8 +10,10 @@ namespace NzbDrone.Integration.Test.ApiTests
     [Ignore("Waiting for metadata to be back again", Until = "2026-01-15 00:00:00Z")]
     public class AuthorFixture : IntegrationTest
     {
+        // These tests run top to bottom, each depending on the one above. NUnit 5 rejects a
+        // dependency chain whose tests inherit the base fixture's parallel scope, so each is NonParallelizable.
         [Test]
-        [Order(0)]
+        [NonParallelizable]
         public void add_author_with_tags_should_store_them()
         {
             EnsureNoAuthor("14586394", "Andrew Hunter Murray");
@@ -32,7 +34,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(0)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_author_with_tags_should_store_them), AllowFailure = true)]
         public void add_author_without_profileid_should_return_badrequest()
         {
             EnsureNoAuthor("14586394", "Andrew Hunter Murray");
@@ -45,7 +48,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(0)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_author_without_profileid_should_return_badrequest), AllowFailure = true)]
         public void add_author_without_path_should_return_badrequest()
         {
             EnsureNoAuthor("14586394", "Andrew Hunter Murray");
@@ -58,7 +62,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(1)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_author_without_path_should_return_badrequest), AllowFailure = true)]
         public void add_author()
         {
             EnsureNoAuthor("14586394", "Andrew Hunter Murray");
@@ -79,7 +84,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(2)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(add_author), AllowFailure = true)]
         public void get_all_author()
         {
             EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray");
@@ -93,7 +99,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(2)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(get_all_author), AllowFailure = true)]
         public void get_author_by_id()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray");
@@ -110,7 +117,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(2)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(get_author_by_id), AllowFailure = true)]
         public void update_author_profile_id()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray");
@@ -129,7 +137,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(3)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(update_author_profile_id), AllowFailure = true)]
         public void update_author_monitored()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
@@ -144,7 +153,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(3)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(update_author_monitored), AllowFailure = true)]
         public void update_author_tags()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray");
@@ -167,7 +177,8 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Order(4)]
+        [NonParallelizable]
+        [DependsOnTest(nameof(update_author_tags), AllowFailure = true)]
         public void delete_author()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray");
