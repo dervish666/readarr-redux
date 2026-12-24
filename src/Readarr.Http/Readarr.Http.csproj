@@ -6,6 +6,7 @@
     <PackageReference Include="Dapper" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="ImpromptuInterface" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
     <PackageReference Include="NLog" />
   </ItemGroup>
   <ItemGroup>
