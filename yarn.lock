@@ -410,10 +410,10 @@
   resolved "https://registry.yarnpkg.com/@exodus/bytes/-/bytes-1.16.0.tgz#954c9d9dd7eec15b966b2e8f2d883c04295b720c"
   integrity sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==
 
-"@fastify/deepmerge@3.2.2":
-  version "3.2.2"
-  resolved "https://registry.yarnpkg.com/@fastify/deepmerge/-/deepmerge-3.2.2.tgz#920abc844a9c9186fc59bfbd9381b6b5c61c7ffe"
-  integrity sha512-155eqA/WMQdN6gUD4RrhS2K0Pcz2Ou9pQ86L0sipOpP9ONbTA6oYw/hW4VdBjR4egcDHqmWUK9x80oUX7S1mDQ==
+"@fastify/deepmerge@4.0.0":
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/@fastify/deepmerge/-/deepmerge-4.0.0.tgz#d7f41c4a1a70ae1fa57607f5cc59a4eae8471d43"
+  integrity sha512-lf0PHCEbBvnPO25Rc11y/Gq4kWiYit8m4giZWeUjcEJqTB8UN4o0MsXv6BfPjx5+3VfE8hKpJjmTynyl4V8xAg==
 
 "@humanwhocodes/config-array@^0.13.0":
   version "0.13.0"
