@@ -3,7 +3,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { afterEach, vi } from 'vitest';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-window.Readarr = { apiKey: 'test-key', urlBase: '', translations: {} } as typeof window.Readarr;
+window.Readarr = { apiKey: 'test-key', instanceName: 'Readarr', urlBase: '', translations: {} } as typeof window.Readarr;
 vi.mock('Utilities/String/translate', () => ({ default: (key: string) => key }));
 
 const roots: Root[] = [];
