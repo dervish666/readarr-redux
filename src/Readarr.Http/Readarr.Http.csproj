@@ -9,6 +9,7 @@
     <PackageReference Include="MailKit" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="NLog" />
   </ItemGroup>
